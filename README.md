@@ -14,7 +14,7 @@
   <a href="#что-умеет">Что умеет</a> ·
   <a href="#как-пользоваться">Как пользоваться</a> ·
   <a href="#конфиденциальность">Конфиденциальность</a> ·
-  <a href="#сборка-из-исходников">Сборка</a>
+  <a href="BUILD.md">Сборка</a>
 </p>
 
 *Kapla is a glass widget for Windows 11: media controls, weather, focus timer, clipboard history and a file converter in one small capsule. The interface is in Russian.*
@@ -42,13 +42,17 @@
 - Заряд наушников: Bluetooth и USB-приёмник MCHOSE (V9, V9 PRO, S9 PRO, G9 PRO).
 
 **Файлы**
-- Встроенный конвертер [DragShift](https://github.com/llamaboi55/DragShift) меняет формат картинок, PDF, Word и текста, сжимает, обрезает и объединяет. Исходный файл не меняется.
+- Конвертер прямо под курсором: потяните файл, нажмите `Shift` и бросьте на нужный формат.
+- Картинки (JPG, PNG, WEBP, HEIC и другие) переводит из формата в формат и в PDF. PDF превращает в картинки, Word или текст, а Word и текст в PDF.
+- Картинки сжимает, обрезает, меняет размер, добавляет стрелки и подписи, закрашивает лишнее.
+- PDF сжимает, делит, объединяет, поворачивает и закрывает паролем.
+- Результат сохраняется рядом, исходный файл не меняется.
 
 Почти всё можно скрыть в меню «Что показывать».
 
 ## Установка
 
-1. Скачайте `Kapla-Setup.exe` со страницы [Releases](../../releases). Если релиза там ещё нет, виджет можно [собрать самому](#сборка-из-исходников).
+1. Скачайте `Kapla-Setup.exe` со страницы [Releases](../../releases). Если релиза там ещё нет, виджет можно [собрать самому](BUILD.md).
 2. Запустите файл. Нужна только Windows 11: права администратора и .NET не требуются.
 3. Установщик не подписан, поэтому SmartScreen может показать предупреждение. Нажмите «Подробнее», затем «Выполнить в любом случае».
 
@@ -87,50 +91,3 @@
 | Ваш календарь | если подключён | только запрос по вашей ссылке |
 
 Вход в Spotify и ссылка на календарь хранятся на компьютере в зашифрованном виде. История буфера живёт только в памяти, записи с пометкой «секретно» пропускаются. Звук для эквалайзера не записывается. Файлы конвертируются на компьютере.
-
-## Сборка из исходников
-
-Нужны Windows 11, [.NET SDK 10](https://dotnet.microsoft.com/download/dotnet/10.0) и Python 3.11. Команды для PowerShell, из корня репозитория.
-
-1. Виджет:
-
-   ```powershell
-   dotnet publish Kapla.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o obj\publish
-   New-Item -ItemType Directory -Force dist | Out-Null
-   Copy-Item obj\publish\Kapla.exe dist
-   Copy-Item obj\publish\extension dist -Recurse -Force
-   ```
-
-2. DragShift (точные версии библиотек в `dragshift\build-versions.txt`):
-
-   ```powershell
-   cd dragshift
-   pip install -r requirements.txt pyinstaller
-   pyinstaller DragShift.spec --noconfirm --distpath ..\obj\dragshift
-   cd ..
-   Copy-Item obj\dragshift\DragShift dist\dragshift -Recurse
-   Copy-Item dragshift\LICENSE, dragshift\build-versions.txt dist\dragshift
-   ```
-
-3. Установщик `dist\Kapla-Setup.exe`:
-
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File installer\build.ps1
-   ```
-
-## Что где лежит
-
-| Папка | Что внутри |
-|---|---|
-| корень | Виджет на C# и WPF |
-| `extension` | Расширение для Chrome, Edge и Brave |
-| `installer` | Установщик и 7-Zip для него |
-| `dragshift` | Исходники [DragShift](https://github.com/llamaboi55/DragShift) с небольшими изменениями |
-
-Как всё устроено и почему сделано именно так: [ТЗ.md](ТЗ.md).
-
-## Чужие компоненты и лицензии
-
-- [DragShift](https://github.com/llamaboi55/DragShift): MIT, `dragshift/LICENSE`. В его сборку входит PyMuPDF под лицензией AGPL.
-- 7-Zip: GNU LGPL, `installer/7zip/License.txt`.
-- Ical.Net: MIT.
