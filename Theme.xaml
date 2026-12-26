@@ -1,0 +1,251 @@
+<!-- Общий вид капсулы, меню и окон. Подключается один раз в App.Main. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:GlassIsland">
+    <!-- Чистое бесцветное стекло: только белый и чёрный разной прозрачности -->
+    <SolidColorBrush x:Key="Muted" Color="#E6FFFFFF"/>
+    <!-- Мягкая тень под текстом и значками: стекло почти прозрачное, фон бывает белым -->
+    <DropShadowEffect x:Key="TextShade" Color="Black" BlurRadius="5" ShadowDepth="0" Opacity="0.75" RenderingBias="Performance"/>
+    <SolidColorBrush x:Key="Soft" Color="#21FFFFFF"/>
+    <SolidColorBrush x:Key="Hover" Color="#38FFFFFF"/>
+    <SolidColorBrush x:Key="Plate" Color="#FA262626"/>
+    <x:Static x:Key="Rim" Member="local:Liquid.Rim"/>
+    <SolidColorBrush x:Key="TileFill" Color="#12FFFFFF"/>
+    <SolidColorBrush x:Key="TileRim" Color="#24FFFFFF"/>
+    <!-- Поля ввода утоплены в стекло -->
+    <SolidColorBrush x:Key="Well" Color="#29000000"/>
+    <LinearGradientBrush x:Key="WellRim" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#38FFFFFF" Offset="0"/>
+        <GradientStop Color="#66FFFFFF" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="ButtonRim" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#8CFFFFFF" Offset="0"/>
+        <GradientStop Color="#4DFFFFFF" Offset="0.3"/>
+        <GradientStop Color="#29FFFFFF" Offset="1"/>
+    </LinearGradientBrush>
+    <!-- Главное действие -->
+    <LinearGradientBrush x:Key="Primary" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#73FFFFFF" Offset="0"/>
+        <GradientStop Color="#4DFFFFFF" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="PrimaryRim" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#E6FFFFFF" Offset="0"/>
+        <GradientStop Color="#8CFFFFFF" Offset="0.3"/>
+        <GradientStop Color="#8CFFFFFF" Offset="1"/>
+    </LinearGradientBrush>
+    <!-- Включённая кнопка: светлое стекло. Оранжево-розовый цвет DragShift владелец попросил убрать -->
+    <LinearGradientBrush x:Key="Chosen" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#4DFFFFFF" Offset="0"/>
+        <GradientStop Color="#2BFFFFFF" Offset="1"/>
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="ChosenRim" Color="#8CFFFFFF"/>
+    <Style x:Key="Tile" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource TileFill}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource TileRim}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="Padding" Value="12"/>
+        <Setter Property="Margin" Value="0,10,0,0"/>
+    </Style>
+    <Style x:Key="Glyph" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+        <Setter Property="FontSize" Value="15"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+    </Style>
+    <Style TargetType="ScrollBar">
+        <Setter Property="Width" Value="8"/>
+        <Setter Property="MinWidth" Value="8"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollBar">
+                    <Track x:Name="PART_Track" IsDirectionReversed="True" Margin="4,0,0,0">
+                        <Track.Thumb>
+                            <Thumb>
+                                <Thumb.Template>
+                                    <ControlTemplate TargetType="Thumb"><Border Background="#4DFFFFFF" CornerRadius="2"/></ControlTemplate>
+                                </Thumb.Template>
+                            </Thumb>
+                        </Track.Thumb>
+                    </Track>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Общий вид всех кнопок: подсветка проявляется плавно, при нажатии кнопка чуть проседает и мягко возвращается -->
+    <local:Glide x:Key="Glide"/>
+    <ControlTemplate x:Key="GlassButton" TargetType="Button">
+        <Grid x:Name="Root" Background="Transparent" RenderTransformOrigin="0.5,0.5" TextOptions.TextHintingMode="Animated">
+            <Grid.RenderTransform><ScaleTransform x:Name="Press"/></Grid.RenderTransform>
+            <VisualStateManager.VisualStateGroups>
+                <VisualStateGroup x:Name="CommonStates">
+                    <VisualStateGroup.Transitions>
+                        <VisualTransition GeneratedDuration="0:0:0.28" GeneratedEasingFunction="{StaticResource Glide}"/>
+                        <VisualTransition To="MouseOver" GeneratedDuration="0:0:0.18" GeneratedEasingFunction="{StaticResource Glide}"/>
+                        <VisualTransition To="Pressed" GeneratedDuration="0:0:0.1" GeneratedEasingFunction="{StaticResource Glide}"/>
+                        <VisualTransition From="Pressed" GeneratedDuration="0:0:0.34" GeneratedEasingFunction="{StaticResource Glide}"/>
+                    </VisualStateGroup.Transitions>
+                    <VisualState x:Name="Normal"/>
+                    <VisualState x:Name="MouseOver">
+                        <Storyboard><DoubleAnimation Storyboard.TargetName="Light" Storyboard.TargetProperty="Opacity" To="1" Duration="0"/></Storyboard>
+                    </VisualState>
+                    <VisualState x:Name="Pressed">
+                        <Storyboard>
+                            <DoubleAnimation Storyboard.TargetName="Light" Storyboard.TargetProperty="Opacity" To="1" Duration="0"/>
+                            <DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleX" To="0.93" Duration="0"/>
+                            <DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleY" To="0.93" Duration="0"/>
+                        </Storyboard>
+                    </VisualState>
+                    <VisualState x:Name="Disabled">
+                        <Storyboard><DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="Opacity" To="0.35" Duration="0"/></Storyboard>
+                    </VisualState>
+                </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{Binding (local:Shape.Radius), RelativeSource={RelativeSource TemplatedParent}}"/>
+            <Border x:Name="On" Opacity="0" Background="{StaticResource Chosen}" BorderBrush="{StaticResource ChosenRim}" BorderThickness="1" CornerRadius="{Binding (local:Shape.Radius), RelativeSource={RelativeSource TemplatedParent}}"/>
+            <Border x:Name="Light" Opacity="0" Background="{StaticResource Hover}" CornerRadius="{Binding (local:Shape.Radius), RelativeSource={RelativeSource TemplatedParent}}"/>
+            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+        </Grid>
+        <ControlTemplate.Triggers>
+            <!-- Светится, пока открыт список этой кнопки -->
+            <Trigger Property="Tag" Value="on">
+                <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="On" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2"/></Storyboard></BeginStoryboard></Trigger.EnterActions>
+                <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="On" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.28"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
+            </Trigger>
+        </ControlTemplate.Triggers>
+    </ControlTemplate>
+    <Style TargetType="Button">
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Padding" Value="0"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="Height" Value="32"/>
+        <Setter Property="MinWidth" Value="32"/>
+        <Setter Property="Template" Value="{StaticResource GlassButton}"/>
+    </Style>
+    <Style x:Key="Icon" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+        <Setter Property="FontSize" Value="14"/>
+    </Style>
+    <Style x:Key="Play" TargetType="Button" BasedOn="{StaticResource Icon}">
+        <!-- Стекло в яркой кромке -->
+        <Setter Property="Background" Value="{StaticResource Hover}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource Rim}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="local:Shape.Radius" Value="22"/>
+    </Style>
+    <Style x:Key="Pill" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Background" Value="{StaticResource Soft}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource ButtonRim}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="14,0"/>
+        <Setter Property="Margin" Value="6,0,0,0"/>
+        <Style.Triggers>
+            <Trigger Property="IsDefault" Value="True">
+                <Setter Property="Background" Value="{StaticResource Primary}"/>
+                <Setter Property="BorderBrush" Value="{StaticResource PrimaryRim}"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="Padding" Value="20,0"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <!-- Меню правой кнопки в полях ввода -->
+    <Style TargetType="ContextMenu">
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContextMenu">
+                    <Border Background="{StaticResource Plate}" BorderBrush="{StaticResource Rim}" BorderThickness="1" CornerRadius="14" Padding="4"><ItemsPresenter/></Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="MenuItem">
+        <Setter Property="CommandTarget" Value="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="MenuItem">
+                    <Border x:Name="Row" Background="Transparent" CornerRadius="10" Padding="12,6"><ContentPresenter ContentSource="Header"/></Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Row" Property="Background" Value="{StaticResource Hover}"/></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Row" Property="Opacity" Value="0.35"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <ContextMenu x:Key="EditMenu">
+        <MenuItem Header="Вырезать" Command="Cut"/>
+        <MenuItem Header="Копировать" Command="Copy"/>
+        <MenuItem Header="Вставить" Command="Paste"/>
+    </ContextMenu>
+    <Style TargetType="ToolTip">
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToolTip">
+                    <Border Background="{StaticResource Plate}" BorderBrush="{StaticResource TileRim}" BorderThickness="1" CornerRadius="10" Padding="10,5" MaxWidth="360">
+                        <ContentPresenter><ContentPresenter.Resources><Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style></ContentPresenter.Resources></ContentPresenter>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- Рамка вокруг кнопки, выбранной с клавиатуры -->
+    <Style x:Key="KeyFocus">
+        <Setter Property="Control.Template"><Setter.Value><ControlTemplate><Border BorderBrush="#CCFFFFFF" BorderThickness="1.5" CornerRadius="12"/></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Input" TargetType="TextBox">
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="CaretBrush" Value="White"/>
+        <Setter Property="ContextMenu" Value="{StaticResource EditMenu}"/>
+        <Setter Property="Height" Value="32"/>
+        <Setter Property="Margin" Value="4,2,4,4"/>
+        <Setter Property="MaxLength" Value="500"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Border Background="{StaticResource Well}" BorderBrush="{StaticResource WellRim}" BorderThickness="1" CornerRadius="10" Padding="10,0">
+                        <Grid>
+                            <TextBlock x:Name="Hint" Text="{TemplateBinding Tag}" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="2,0" Visibility="Collapsed" IsHitTestVisible="False" TextTrimming="CharacterEllipsis"/>
+                            <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Text" Value=""><Setter TargetName="Hint" Property="Visibility" Value="Visible"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="Secret" TargetType="PasswordBox">
+        <Setter Property="Foreground" Value="White"/>
+        <Setter Property="CaretBrush" Value="White"/>
+        <Setter Property="ContextMenu" Value="{StaticResource EditMenu}"/>
+        <Setter Property="Height" Value="32"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="PasswordBox">
+                    <Border Background="{StaticResource Well}" BorderBrush="{StaticResource WellRim}" BorderThickness="1" CornerRadius="10" Padding="10,0"><ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/></Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- Значок с подписью -->
+    <Style x:Key="Tool" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Height" Value="52"/>
+        <Setter Property="local:Shape.Radius" Value="12"/>
+    </Style>
+    <!-- Кнопка внутри общего переключателя -->
+    <Style x:Key="Segment" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Height" Value="28"/>
+        <Setter Property="Padding" Value="13,0"/>
+    </Style>
+</ResourceDictionary>

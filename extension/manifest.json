@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "Kapla",
+  "description": "Связывает вкладки со звуком и YouTube с виджетом Kapla на этом компьютере.",
+  "version": "1.2.0",
+  "minimum_chrome_version": "116",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAkAcxcH1DdIQsPFWRgfAs2h9QiqAeZXB0yqU+1fl+fY1BOaKJVzTD1wELFF6ru05JvjBlCx35LuYdARCamQiSNS4ssxvjynbai4Bv20vzVUXeX9q346hUDTTTkCOSC9mzfSmq7oLIdvo64xZWTi+Hms5BXWKnJVJAESWW6ol+8lyohCS5PJ+IZoTqhs6S512hJ9E2iv5gHu2QEmSxrJRMJ87oEcY7ec6g8d+Tq9typBhA2ml99pohpwIKKWB6TmjmiMaHxjDzhI5NZN/BDWyi5o0VpcjkEFlw3Fa9CRvXvPbeXCxyaa/NJNcK3a6OatUN5jRRR31TJmS+O6Q0huF0xwIDAQAB",
+  "permissions": ["nativeMessaging", "tabs", "scripting", "alarms"],
+  "host_permissions": ["https://www.youtube.com/*", "https://music.youtube.com/*"],
+  "commands": {
+    "pip": {
+      "suggested_key": { "default": "Ctrl+Shift+9" },
+      "global": true,
+      "description": "Картинка в картинке для видео YouTube"
+    }
+  },
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*", "https://music.youtube.com/*"],
+      "js": ["youtube.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
